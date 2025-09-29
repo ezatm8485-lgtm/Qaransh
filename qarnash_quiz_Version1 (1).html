@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Qarnash - مسابقة فلسطين</title>
+  <style>
+    body {
+      background-color: #d4f1d4;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    header {
+      margin-bottom: 30px;
+    }
+    img.flag {
+      width: 80px;
+    }
+    h1 {
+      color: #226622;
+    }
+    form, #quizBox, #resultBox {
+      max-width: 400px;
+      margin: auto;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px #22662222;
+    }
+    input, button {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #226622;
+    }
+    button {
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #3e8e41;
+    }
+    .question {
+      font-weight: bold;
+      color: #226622;
+      margin-bottom: 10px;
+    }
+    .answers {
+      text-align: right;
+      margin-bottom: 15px;
+    }
+    .answers label {
+      display: block;
+      cursor: pointer;
+      margin-bottom: 8px;
+      font-size: 1em;
+    }
+    #resultBox {
+      font-size: 1.2em;
+      color: #226622;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Flag_of_Palestine.svg/320px-Flag_of_Palestine.svg.png" alt="علم فلسطين" class="flag" />
+    <h1>مرحبا بك في مسابقة Qarnash</h1>
+    <p>أدخل اسمك ورمز الدخول للبدء في التحدي!</p>
+  </header>
+
+  <form id="quizForm" onsubmit="startQuiz(event)">
+    <input type="text" placeholder="الاسم" id="name" required />
+    <input type="text" placeholder="كود الدخول" id="code" required />
+    <button type="submit">ابدأ المسابقة</button>
+  </form>
+
+  <div id="quizBox" style="display:none;">
+    <div id="quizInfo"></div>
+    <div id="questionArea"></div>
+    <button id="nextBtn" onclick="nextQuestion()" style="display:none;">السؤال التالي</button>
+  </div>
+
+  <div id="resultBox" style="display:none;"></div>
+
+  <script>
+    // أسئلة المسابقة (يمكنك تعديلها أو إضافة المزيد)
+    const questions = [
+      {
+        q: "ما هي عاصمة فلسطين؟",
+        answers: ["رام الله", "غزة", "القدس", "نابلس"],
+        correct: 2
+      },
+      {
+        q: "أي بحر يحد فلسطين من الغرب؟",
+        answers: ["البحر الأحمر", "البحر المتوسط", "بحر العرب", "بحر قزوين"],
+        correct: 1
+      },
+      {
+        q: "ما اسم المسجد المشهور في القدس؟",
+        answers: ["المسجد النبوي", "المسجد الحرام", "المسجد الأقصى", "مسجد قباء"],
+        correct: 2
+      },
+      {
+        q: "ما هي العملة الرسمية في فلسطين؟",
+        answers: ["الدينار", "الجنيه", "اليورو", "الشيكل"],
+        correct: 3
+      }
+    ];
+
+    let userName = "";
+    let userCode = "";
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedAnswer = null;
+
+    function startQuiz(e) {
+      e.preventDefault();
+      userName = document.getElementById('name').value.trim();
+      userCode = document.getElementById('code').value.trim();
+      if (userName && userCode) {
+        document.getElementById('quizForm').style.display = 'none';
+        document.getElementById('quizBox').style.display = 'block';
+        document.getElementById('quizInfo').innerHTML = `مرحباً يا <b>${userName}</b>!<br>بالتوفيق في المسابقة.`;
+        currentQuestion = 0;
+        score = 0;
+        showQuestion();
+      }
+    }
+
+    function showQuestion() {
+      selectedAnswer = null;
+      const questionObj = questions[currentQuestion];
+      let html = `<div class="question">س${currentQuestion+1}: ${questionObj.q}</div><div class="answers">`;
+      questionObj.answers.forEach((ans, idx) => {
+        html += `<label><input type="radio" name="answer" value="${idx}" onclick="selectAnswer(${idx})"> ${ans}</label>`;
+      });
+      html += "</div>";
+      document.getElementById('questionArea').innerHTML = html;
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+
+    function selectAnswer(idx) {
+      selectedAnswer = idx;
+      document.getElementById('nextBtn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+      if (selectedAnswer === null) return;
+      if (selectedAnswer == questions[currentQuestion].correct) score++;
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('quizBox').style.display = 'none';
+      const percent = Math.round((score / questions.length) * 100);
+      let message = "";
+      if (percent === 100) {
+        message = "ممتاز! حصلت على الدرجة الكاملة!";
+      } else if (percent >= 75) {
+        message = "أداء رائع! أنت تعرف الكثير عن فلسطين!";
+      } else if (percent >= 50) {
+        message = "جيد! يمكنك تحسين معلوماتك أكثر.";
+      } else {
+        message = "حاول مرة أخرى وراجع المعلومات عن فلسطين.";
+      }
+      document.getElementById('resultBox').style.display = 'block';
+      document.getElementById('resultBox').innerHTML =
+        `يا ${userName}، نتيجتك:<br>
+        <b>${score} من ${questions.length}</b><br>
+        (${percent}%)<br>
+        ${message}`;
+    }
+  </script>
+</body>
+</html>
